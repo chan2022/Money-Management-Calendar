@@ -1,5 +1,6 @@
 import { useState } from "react"
 import SetupCard from "../../components/SetupCard"
+import FinancialSetup from "./FinancialSetup"
 
 const setupSteps = [
   { section: "profile", title: "Your profile" },
@@ -16,6 +17,9 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
   const [stepIndex, setStepIndex] = useState(0)
   const [name, setName] = useState("")
   const [country, setCountry] = useState("")
+  const [familyMemberCount, setFamilyMemberCount] = useState(1)
+  const [monthlyIncome, setMonthlyIncome] = useState("")
+  const [incomeCurrency, setIncomeCurrency] = useState("EUR")
   const currentStep = setupSteps[stepIndex]
 
   function goNext() {
@@ -91,6 +95,16 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
             />
           </div>
         </div>
+      ) : currentStep.section === "financial" && stepIndex <= 2 ? (
+        <FinancialSetup
+          financialStep={stepIndex}
+          familyMemberCount={familyMemberCount}
+          onFamilyMemberCountChange={setFamilyMemberCount}
+          monthlyIncome={monthlyIncome}
+          onMonthlyIncomeChange={setMonthlyIncome}
+          incomeCurrency={incomeCurrency}
+          onIncomeCurrencyChange={setIncomeCurrency}
+        />
       ) : (
         <div className="setup-placeholder">
           {currentStep.detail && <p>{currentStep.detail}</p>}

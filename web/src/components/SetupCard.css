@@ -7,7 +7,10 @@
 
 .setup-card {
   box-sizing: border-box;
-  width: min(100%, 680px);
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 520px);
+  min-height: 600px;
   padding: 40px;
   border: 2px solid #0f3b59;
   border-radius: 24px;
@@ -29,6 +32,7 @@
 }
 
 .setup-content {
+  flex: 1;
   min-height: 150px;
 }
 
@@ -37,7 +41,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: auto;
+  padding-top: 28px;
 }
 
 .setup-button {
@@ -85,6 +90,12 @@
   font-weight: 600;
 }
 
+.setup-field-hint {
+  margin: 0;
+  color: #587184;
+  font-size: 0.9rem;
+}
+
 .setup-field {
   box-sizing: border-box;
   width: 100%;
@@ -96,9 +107,73 @@
   font: inherit;
 }
 
+.income-input-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.income-currency {
+  flex: 0 0 145px;
+  padding-right: 36px;
+  appearance: none;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23192853' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px;
+}
+
+.income-amount {
+  min-width: 0;
+  text-align: right;
+}
+
+.family-count-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.family-count-button,
+.family-count-input {
+  box-sizing: border-box;
+  height: 52px;
+  border: 1px solid #0f3b59;
+  border-radius: 10px;
+  color: #0f3b59;
+  font: inherit;
+}
+
+.family-count-button {
+  width: 52px;
+  background: #fff;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.family-count-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.family-count-input {
+  width: 92px;
+  text-align: center;
+  font-size: 1.2rem;
+}
+
 .setup-placeholder {
   color: #587184;
   line-height: 1.6;
+}
+
+.family-count-button:focus-visible,
+.family-count-input:focus-visible {
+  outline: 3px solid #8cc9e8;
+  outline-offset: 2px;
 }
 
 @media (max-width: 520px) {
