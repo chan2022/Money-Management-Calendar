@@ -20,6 +20,24 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
   const [familyMemberCount, setFamilyMemberCount] = useState(1)
   const [monthlyIncome, setMonthlyIncome] = useState("")
   const [incomeCurrency, setIncomeCurrency] = useState("EUR")
+  const [housing, setHousing] = useState({
+    livingSituation: "",
+    rentAmount: "",
+    rentFrequency: "monthly",
+    nextPaymentDate: "",
+    utilitiesIncluded: "no",
+    includedUtilities: [],
+    homeownerCosts: {
+      mortgage: { amount: "", frequency: "monthly" },
+      propertyTax: { amount: "", frequency: "monthly" },
+      homeInsurance: { amount: "", frequency: "monthly" },
+      hoa: { amount: "", frequency: "monthly" },
+      maintenance: { amount: "", frequency: "monthly" },
+    },
+    otherDescription: "",
+    otherAmount: "",
+    otherFrequency: "monthly",
+  })
   const currentStep = setupSteps[stepIndex]
 
   function goNext() {
@@ -66,6 +84,7 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
       onBack={goBack}
       onNext={goNext}
       onSkip={skipSection}
+      nextDisabled={stepIndex === 3 && !housing.livingSituation}
       nextLabel={stepIndex === setupSteps.length - 1 ? "Finish" : "Next"}
     >
       {currentStep.section === "profile" ? (
@@ -95,7 +114,7 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
             />
           </div>
         </div>
-      ) : currentStep.section === "financial" && stepIndex <= 2 ? (
+      ) : currentStep.section === "financial" && stepIndex <= 3 ? (
         <FinancialSetup
           financialStep={stepIndex}
           familyMemberCount={familyMemberCount}
@@ -104,6 +123,8 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
           onMonthlyIncomeChange={setMonthlyIncome}
           incomeCurrency={incomeCurrency}
           onIncomeCurrencyChange={setIncomeCurrency}
+          housing={housing}
+          onHousingChange={setHousing}
         />
       ) : (
         <div className="setup-placeholder">

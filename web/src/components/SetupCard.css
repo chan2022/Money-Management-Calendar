@@ -70,6 +70,11 @@
   background: #0f3b59;
 }
 
+.setup-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .setup-button:focus-visible,
 .setup-field:focus-visible {
   outline: 3px solid #8cc9e8;
@@ -127,6 +132,82 @@
 .income-amount {
   min-width: 0;
   text-align: right;
+}
+
+.living-situation-options,
+.housing-utilities {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.living-situation-options legend,
+.housing-utilities legend {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.living-situation-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #9aabb7;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.living-situation-option.is-selected {
+  border-color: #0f3b59;
+  background: #f0f7fb;
+}
+
+.housing-section {
+  display: grid;
+  gap: 18px;
+}
+
+.housing-cost-list {
+  display: grid;
+  gap: 16px;
+}
+
+.housing-cost-field {
+  display: grid;
+  gap: 8px;
+}
+
+.housing-cost-field label {
+  font-weight: 600;
+}
+
+.housing-cost-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 145px;
+  gap: 10px;
+}
+
+.housing-frequency {
+  min-width: 0;
+}
+
+.utility-inclusion-options,
+.utility-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.included-utilities {
+  display: grid;
+  gap: 8px;
+}
+
+.included-utilities p {
+  margin: 0;
 }
 
 .family-count-stepper {

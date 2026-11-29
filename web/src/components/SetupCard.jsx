@@ -7,6 +7,7 @@ function SetupCard({
   onBack,
   onNext,
   onSkip,
+  nextDisabled = false,
   nextLabel = "Next",
 }) {
   return (
@@ -22,7 +23,7 @@ function SetupCard({
           <button className="setup-button setup-button-link" type="button" onClick={onSkip}>
             Skip for now
           </button>
-          <button className="setup-button setup-button-primary" type="button" onClick={onNext}>
+          <button className="setup-button setup-button-primary" type="button" onClick={onNext} disabled={nextDisabled}>
             {nextLabel}
           </button>
         </div>
