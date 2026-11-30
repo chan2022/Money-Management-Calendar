@@ -118,8 +118,7 @@
   margin-top: 12px;
 }
 
-.income-currency {
-  flex: 0 0 145px;
+.select-with-inset-arrow {
   padding-right: 36px;
   appearance: none;
   background-color: #fff;
@@ -129,13 +128,16 @@
   background-size: 12px;
 }
 
+.income-currency {
+  flex: 0 0 145px;
+}
+
 .income-amount {
   min-width: 0;
   text-align: right;
 }
 
-.living-situation-options,
-.housing-utilities {
+.living-situation-options {
   display: grid;
   gap: 10px;
   min-width: 0;
@@ -144,8 +146,7 @@
   border: 0;
 }
 
-.living-situation-options legend,
-.housing-utilities legend {
+.living-situation-options legend {
   margin-bottom: 4px;
   font-weight: 600;
 }
@@ -194,20 +195,111 @@
   min-width: 0;
 }
 
-.utility-inclusion-options,
-.utility-checkboxes {
+.utilities-setup {
+  display: grid;
+  gap: 16px;
+}
+
+.utilities-setup > .setup-field-hint {
+  line-height: 1.5;
+}
+
+.utility-list {
+  display: grid;
+  gap: 10px;
+}
+
+.utility-card,
+.custom-utility-card {
+  padding: 14px;
+  border: 1px solid #9aabb7;
+  border-radius: 10px;
+}
+
+.utility-card.is-enabled {
+  border-color: #0f3b59;
+}
+
+.utility-toggle {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 28px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.utility-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: #0f3b59;
+}
+
+.utility-fields,
+.custom-utility-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #d5dee4;
+}
+
+.utility-field-group {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.utility-field-group label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.utility-date-field,
+.custom-utility-name {
+  grid-column: 1 / -1;
+}
+
+.custom-utilities {
+  display: grid;
   gap: 12px;
 }
 
-.included-utilities {
-  display: grid;
-  gap: 8px;
+.custom-utilities-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.included-utilities p {
+.custom-utilities-heading h3 {
   margin: 0;
+  color: #0f3b59;
+  font-size: 1rem;
+}
+
+.utility-add-button,
+.utility-delete-button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #0f3b59;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.utility-add-button {
+  color: #0f3b59;
+  background: #fff;
+}
+
+.utility-delete-button {
+  grid-column: 1 / -1;
+  justify-self: end;
+  color: #8a2f2f;
+  border-color: #8a2f2f;
+  background: #fff;
 }
 
 .family-count-stepper {

@@ -13,6 +13,18 @@ const setupSteps = [
   { section: "goals", title: "Savings & investment goals" },
 ]
 
+function areUtilitiesComplete(utilities) {
+  const selectedUtilitiesHaveAmounts = Object.entries(utilities)
+    .filter(([key]) => key !== "customUtilities")
+    .every(([, utility]) => !utility.enabled || utility.amount.trim() !== "")
+
+  const customUtilitiesAreComplete = utilities.customUtilities.every(
+    (utility) => utility.name.trim() !== "" && utility.amount.trim() !== "",
+  )
+
+  return selectedUtilitiesHaveAmounts && customUtilitiesAreComplete
+}
+
 function ProfileSetup({ onComplete, onBackToSignup }) {
   const [stepIndex, setStepIndex] = useState(0)
   const [name, setName] = useState("")
@@ -25,8 +37,6 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
     rentAmount: "",
     rentFrequency: "monthly",
     nextPaymentDate: "",
-    utilitiesIncluded: "no",
-    includedUtilities: [],
     homeownerCosts: {
       mortgage: { amount: "", frequency: "monthly" },
       propertyTax: { amount: "", frequency: "monthly" },
@@ -37,6 +47,15 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
     otherDescription: "",
     otherAmount: "",
     otherFrequency: "monthly",
+  })
+  const [utilities, setUtilities] = useState({
+    electricity: { enabled: false, amount: "", frequency: "monthly", nextPaymentDate: "" },
+    gas: { enabled: false, amount: "", frequency: "monthly", nextPaymentDate: "" },
+    water: { enabled: false, amount: "", frequency: "monthly", nextPaymentDate: "" },
+    internet: { enabled: false, amount: "", frequency: "monthly", nextPaymentDate: "" },
+    mobilePhone: { enabled: false, amount: "", frequency: "monthly", nextPaymentDate: "" },
+    trash: { enabled: false, amount: "", frequency: "monthly", nextPaymentDate: "" },
+    customUtilities: [],
   })
   const currentStep = setupSteps[stepIndex]
 
@@ -84,7 +103,10 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
       onBack={goBack}
       onNext={goNext}
       onSkip={skipSection}
-      nextDisabled={stepIndex === 3 && !housing.livingSituation}
+      nextDisabled={
+        (stepIndex === 3 && !housing.livingSituation) ||
+        (stepIndex === 4 && !areUtilitiesComplete(utilities))
+      }
       nextLabel={stepIndex === setupSteps.length - 1 ? "Finish" : "Next"}
     >
       {currentStep.section === "profile" ? (
@@ -114,7 +136,7 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
             />
           </div>
         </div>
-      ) : currentStep.section === "financial" && stepIndex <= 3 ? (
+      ) : currentStep.section === "financial" && stepIndex <= 4 ? (
         <FinancialSetup
           financialStep={stepIndex}
           familyMemberCount={familyMemberCount}
@@ -125,6 +147,8 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
           onIncomeCurrencyChange={setIncomeCurrency}
           housing={housing}
           onHousingChange={setHousing}
+          utilities={utilities}
+          onUtilitiesChange={setUtilities}
         />
       ) : (
         <div className="setup-placeholder">

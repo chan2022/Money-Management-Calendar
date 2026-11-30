@@ -7,12 +7,20 @@ const PAYMENT_FREQUENCIES = [
   { value: "yearly", label: "Yearly" },
 ]
 
-const UTILITIES = [
-  { value: "electricity", label: "Electricity" },
-  { value: "water", label: "Water" },
-  { value: "gas", label: "Gas" },
-  { value: "internet", label: "Internet" },
-  { value: "trash", label: "Trash" },
+const UTILITY_TYPES = [
+  { id: "electricity", label: "Electricity" },
+  { id: "gas", label: "Gas" },
+  { id: "water", label: "Water" },
+  { id: "internet", label: "Internet" },
+  { id: "mobilePhone", label: "Mobile Phone" },
+  { id: "trash", label: "Trash / Garbage" },
+]
+
+const UTILITY_FREQUENCIES = [
+  { value: "monthly", label: "Monthly" },
+  { value: "every-two-months", label: "Every 2 months" },
+  { value: "quarterly", label: "Quarterly" },
+  { value: "yearly", label: "Yearly" },
 ]
 
 const HOMEOWNER_COSTS = [
@@ -33,6 +41,8 @@ function FinancialSetup({
   onIncomeCurrencyChange,
   housing,
   onHousingChange,
+  utilities,
+  onUtilitiesChange,
 }) {
   function updateCount(value) {
     const nextCount = Number(value)
@@ -58,6 +68,52 @@ function FinancialSetup({
     }
   }
 
+  function updateUtility(utilityId, field, value) {
+    onUtilitiesChange((current) => ({
+      ...current,
+      [utilityId]: {
+        ...current[utilityId],
+        [field]: value,
+      },
+    }))
+  }
+
+  function updateCustomUtility(utilityId, field, value) {
+    onUtilitiesChange((current) => ({
+      ...current,
+      customUtilities: current.customUtilities.map((utility) =>
+        utility.id === utilityId ? { ...utility, [field]: value } : utility,
+      ),
+    }))
+  }
+
+  function addCustomUtility() {
+    onUtilitiesChange((current) => {
+      const nextId =
+        current.customUtilities.reduce(
+          (highestId, utility) => Math.max(highestId, utility.id),
+          0,
+        ) + 1
+
+      return {
+        ...current,
+        customUtilities: [
+          ...current.customUtilities,
+          { id: nextId, name: "", amount: "", frequency: "" },
+        ],
+      }
+    })
+  }
+
+  function deleteCustomUtility(utilityId) {
+    onUtilitiesChange((current) => ({
+      ...current,
+      customUtilities: current.customUtilities.filter(
+        (utility) => utility.id !== utilityId,
+      ),
+    }))
+  }
+
   function updateHomeownerCost(costId, field, value) {
     onHousingChange((current) => ({
       ...current,
@@ -68,15 +124,6 @@ function FinancialSetup({
           [field]: value,
         },
       },
-    }))
-  }
-
-  function toggleUtility(utility, checked) {
-    onHousingChange((current) => ({
-      ...current,
-      includedUtilities: checked
-        ? [...current.includedUtilities, utility]
-        : current.includedUtilities.filter((item) => item !== utility),
     }))
   }
 
@@ -109,7 +156,7 @@ function FinancialSetup({
             placeholder="0.00"
           />
           <select
-            className="setup-field housing-frequency"
+            className="setup-field select-with-inset-arrow housing-frequency"
             aria-label={frequencyLabel}
             value={frequency}
             onChange={(event) => onFrequencyChange(event.target.value)}
@@ -121,6 +168,204 @@ function FinancialSetup({
             ))}
           </select>
         </div>
+      </div>
+    )
+  }
+
+  if (financialStep === 4) {
+    return (
+      <div className="utilities-setup">
+        <p className="setup-field-hint">
+          Select each utility you pay for, then enter its amount, frequency,
+          and next payment date.
+        </p>
+
+        <div className="utility-list">
+          {UTILITY_TYPES.map((utilityType) => {
+            const utility = utilities[utilityType.id]
+
+            return (
+              <section
+                className={`utility-card${utility.enabled ? " is-enabled" : ""}`}
+                key={utilityType.id}
+              >
+                <label className="utility-toggle">
+                  <input
+                    type="checkbox"
+                    checked={utility.enabled}
+                    onChange={(event) =>
+                      updateUtility(
+                        utilityType.id,
+                        "enabled",
+                        event.target.checked,
+                      )
+                    }
+                  />
+                  <span>{utilityType.label}</span>
+                </label>
+
+                {utility.enabled && (
+                  <div className="utility-fields">
+                    <div className="utility-field-group">
+                      <label htmlFor={`utility-${utilityType.id}-amount`}>
+                        Amount ({incomeCurrency})
+                      </label>
+                      <input
+                        className="setup-field"
+                        id={`utility-${utilityType.id}-amount`}
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        inputMode="decimal"
+                        required
+                        value={utility.amount}
+                        onChange={(event) =>
+                          updateHousingAmount(event.target.value, (value) =>
+                            updateUtility(utilityType.id, "amount", value),
+                          )
+                        }
+                        placeholder="0.00"
+                      />
+                    </div>
+                    <div className="utility-field-group">
+                      <label htmlFor={`utility-${utilityType.id}-frequency`}>
+                        Frequency
+                      </label>
+                      <select
+                        className="setup-field select-with-inset-arrow"
+                        id={`utility-${utilityType.id}-frequency`}
+                        value={utility.frequency}
+                        onChange={(event) =>
+                          updateUtility(
+                            utilityType.id,
+                            "frequency",
+                            event.target.value,
+                          )
+                        }
+                      >
+                        {UTILITY_FREQUENCIES.map((frequency) => (
+                          <option key={frequency.value} value={frequency.value}>
+                            {frequency.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="utility-field-group utility-date-field">
+                      <label htmlFor={`utility-${utilityType.id}-date`}>
+                        Next payment date
+                      </label>
+                      <input
+                        className="setup-field"
+                        id={`utility-${utilityType.id}-date`}
+                        type="date"
+                        value={utility.nextPaymentDate}
+                        onChange={(event) =>
+                          updateUtility(
+                            utilityType.id,
+                            "nextPaymentDate",
+                            event.target.value,
+                          )
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
+              </section>
+            )
+          })}
+        </div>
+
+        <section className="custom-utilities">
+          <div className="custom-utilities-heading">
+            <h3>Other (custom)</h3>
+            <button
+              className="utility-add-button"
+              type="button"
+              onClick={addCustomUtility}
+            >
+              + Add utility
+            </button>
+          </div>
+          {utilities.customUtilities.map((utility) => (
+            <div className="custom-utility-card" key={utility.id}>
+              <div className="custom-utility-fields">
+                <div className="utility-field-group custom-utility-name">
+                  <label htmlFor={`custom-utility-${utility.id}-name`}>
+                    Name
+                  </label>
+                  <input
+                    className="setup-field"
+                    id={`custom-utility-${utility.id}-name`}
+                    type="text"
+                    required
+                    value={utility.name}
+                    onChange={(event) =>
+                      updateCustomUtility(
+                        utility.id,
+                        "name",
+                        event.target.value,
+                      )
+                    }
+                    placeholder="Utility name"
+                  />
+                </div>
+                <div className="utility-field-group">
+                  <label htmlFor={`custom-utility-${utility.id}-amount`}>
+                    Amount ({incomeCurrency})
+                  </label>
+                  <input
+                    className="setup-field"
+                    id={`custom-utility-${utility.id}-amount`}
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    inputMode="decimal"
+                    required
+                    value={utility.amount}
+                    onChange={(event) =>
+                      updateHousingAmount(event.target.value, (value) =>
+                        updateCustomUtility(utility.id, "amount", value),
+                      )
+                    }
+                    placeholder="0.00"
+                  />
+                </div>
+                <div className="utility-field-group">
+                  <label htmlFor={`custom-utility-${utility.id}-frequency`}>
+                    Frequency
+                  </label>
+                  <select
+                    className="setup-field select-with-inset-arrow"
+                    id={`custom-utility-${utility.id}-frequency`}
+                    value={utility.frequency}
+                    onChange={(event) =>
+                      updateCustomUtility(
+                        utility.id,
+                        "frequency",
+                        event.target.value,
+                      )
+                    }
+                  >
+                    <option value="">Optional</option>
+                    {UTILITY_FREQUENCIES.map((frequency) => (
+                      <option key={frequency.value} value={frequency.value}>
+                        {frequency.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <button
+                  className="utility-delete-button"
+                  type="button"
+                  aria-label={`Delete ${utility.name || "custom utility"}`}
+                  onClick={() => deleteCustomUtility(utility.id)}
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </section>
       </div>
     )
   }
@@ -179,59 +424,6 @@ function FinancialSetup({
                 }
               />
             </div>
-            <fieldset className="housing-utilities">
-              <legend>Are any utilities included in the rent?</legend>
-              <div className="utility-inclusion-options">
-                {[
-                  { value: "no", label: "No" },
-                  { value: "partially", label: "Partially" },
-                  { value: "yes", label: "Yes" },
-                ].map((option) => (
-                  <label key={option.value}>
-                    <input
-                      type="radio"
-                      name="utilities-included"
-                      value={option.value}
-                      checked={housing.utilitiesIncluded === option.value}
-                      onChange={() =>
-                        onHousingChange((current) => ({
-                          ...current,
-                          utilitiesIncluded: option.value,
-                          includedUtilities:
-                            option.value === "no"
-                              ? []
-                              : current.includedUtilities,
-                        }))
-                      }
-                    />
-                    {option.label}
-                  </label>
-                ))}
-              </div>
-              {housing.utilitiesIncluded !== "no" && (
-                <div className="included-utilities">
-                  <p className="setup-field-hint">
-                    Which utilities are included?
-                  </p>
-                  <div className="utility-checkboxes">
-                    {UTILITIES.map((utility) => (
-                      <label key={utility.value}>
-                        <input
-                          type="checkbox"
-                          checked={housing.includedUtilities.includes(
-                            utility.value,
-                          )}
-                          onChange={(event) =>
-                            toggleUtility(utility.value, event.target.checked)
-                          }
-                        />
-                        {utility.label}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </fieldset>
           </div>
         )}
 
@@ -307,7 +499,7 @@ function FinancialSetup({
           </p>
           <div className="income-input-row">
             <select
-              className="setup-field income-currency"
+              className="setup-field select-with-inset-arrow income-currency"
               aria-label="Income currency"
               value={incomeCurrency}
               onChange={(event) => onIncomeCurrencyChange(event.target.value)}
