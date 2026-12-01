@@ -39,6 +39,8 @@ function FinancialSetup({
   onMonthlyIncomeChange,
   incomeCurrency,
   onIncomeCurrencyChange,
+  customIncomes,
+  onCustomIncomesChange,
   housing,
   onHousingChange,
   utilities,
@@ -56,6 +58,43 @@ function FinancialSetup({
     if (value === "" || (Number.isFinite(Number(value)) && Number(value) >= 0)) {
       onMonthlyIncomeChange(value)
     }
+  }
+
+  function addCustomIncome() {
+    onCustomIncomesChange((current) => {
+      const nextId =
+        current.reduce(
+          (highestId, income) => Math.max(highestId, income.id),
+          0,
+        ) + 1
+
+      return [
+        ...current,
+        { id: nextId, currency: incomeCurrency, amount: "" },
+      ]
+    })
+  }
+
+  function updateCustomIncome(incomeId, field, value) {
+    if (
+      field === "amount" &&
+      value !== "" &&
+      (!Number.isFinite(Number(value)) || Number(value) < 0)
+    ) {
+      return
+    }
+
+    onCustomIncomesChange((current) =>
+      current.map((income) =>
+        income.id === incomeId ? { ...income, [field]: value } : income,
+      ),
+    )
+  }
+
+  function removeCustomIncome(incomeId) {
+    onCustomIncomesChange((current) =>
+      current.filter((income) => income.id !== incomeId),
+    )
   }
 
   function updateHousing(field, value) {
@@ -522,6 +561,68 @@ function FinancialSetup({
               placeholder="0.00"
             />
           </div>
+          <section className="custom-income">
+            <div className="custom-income-heading">
+              <h3>Other (custom)</h3>
+              <button
+                className="income-add-button"
+                type="button"
+                onClick={addCustomIncome}
+              >
+                + Add Income
+              </button>
+            </div>
+            {customIncomes.map((income, index) => (
+              <div className="custom-income-card" key={income.id}>
+                <div className="income-input-row">
+                  <select
+                    className="setup-field select-with-inset-arrow income-currency"
+                    aria-label={`Currency for additional income ${index + 1}`}
+                    value={income.currency}
+                    onChange={(event) =>
+                      updateCustomIncome(
+                        income.id,
+                        "currency",
+                        event.target.value,
+                      )
+                    }
+                  >
+                    {CURRENCIES.map((currency) => (
+                      <option key={currency.code} value={currency.code}>
+                        {currency.code} ({currency.symbol})
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    className="setup-field income-amount"
+                    id={`custom-income-${income.id}-amount`}
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    inputMode="decimal"
+                    value={income.amount}
+                    onChange={(event) =>
+                      updateCustomIncome(
+                        income.id,
+                        "amount",
+                        event.target.value,
+                      )
+                    }
+                    placeholder="0.00"
+                    aria-label={`Additional income ${index + 1} amount`}
+                  />
+                </div>
+                <button
+                  className="income-delete-button"
+                  type="button"
+                  aria-label={`Remove additional income ${index + 1}`}
+                  onClick={() => removeCustomIncome(income.id)}
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </section>
         </div>
       </div>
     )

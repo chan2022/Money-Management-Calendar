@@ -32,6 +32,7 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
   const [familyMemberCount, setFamilyMemberCount] = useState(1)
   const [monthlyIncome, setMonthlyIncome] = useState("")
   const [incomeCurrency, setIncomeCurrency] = useState("EUR")
+  const [customIncomes, setCustomIncomes] = useState([])
   const [housing, setHousing] = useState({
     livingSituation: "",
     rentAmount: "",
@@ -145,6 +146,8 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
           onMonthlyIncomeChange={setMonthlyIncome}
           incomeCurrency={incomeCurrency}
           onIncomeCurrencyChange={setIncomeCurrency}
+          customIncomes={customIncomes}
+          onCustomIncomesChange={setCustomIncomes}
           housing={housing}
           onHousingChange={setHousing}
           utilities={utilities}
