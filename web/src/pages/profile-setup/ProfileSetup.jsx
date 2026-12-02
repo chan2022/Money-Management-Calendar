@@ -2,11 +2,20 @@ import { useState } from "react"
 import SetupCard from "../../components/SetupCard"
 import FinancialSetup from "./FinancialSetup"
 
+const financialSubtitles = [
+  "Household size",
+  "Total Income",
+  "Living Situation",
+  "Utilities",
+  "Insurance",
+]
+
 const setupSteps = [
   { section: "profile", title: "Your profile" },
   ...Array.from({ length: 8 }, (_, index) => ({
     section: "financial",
     title: "Financial setup",
+    subtitle: financialSubtitles[index],
     detail: `Step ${index + 1} of 8`,
   })),
   { section: "lifestyle", title: "Lifestyle & spending habits" },
@@ -23,6 +32,18 @@ function areUtilitiesComplete(utilities) {
   )
 
   return selectedUtilitiesHaveAmounts && customUtilitiesAreComplete
+}
+
+function areInsuranceComplete(insurance) {
+  const selectedInsuranceHaveAmounts = Object.entries(insurance)
+    .filter(([key]) => key !== "customInsurance")
+    .every(([, policy]) => !policy.enabled || policy.amount.trim() !== "")
+
+  const customInsuranceIsComplete = insurance.customInsurance.every(
+    (policy) => policy.name.trim() !== "" && policy.amount.trim() !== "",
+  )
+
+  return selectedInsuranceHaveAmounts && customInsuranceIsComplete
 }
 
 function ProfileSetup({ onComplete, onBackToSignup }) {
@@ -57,6 +78,13 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
     mobilePhone: { enabled: false, amount: "", frequency: "monthly", nextPaymentDate: "" },
     trash: { enabled: false, amount: "", frequency: "monthly", nextPaymentDate: "" },
     customUtilities: [],
+  })
+  const [insurance, setInsurance] = useState({
+    health: { enabled: false, amount: "", frequency: "monthly", nextPaymentDate: "" },
+    vehicle: { enabled: false, amount: "", frequency: "monthly", nextPaymentDate: "" },
+    homeRenters: { enabled: false, amount: "", frequency: "monthly", nextPaymentDate: "" },
+    life: { enabled: false, amount: "", frequency: "monthly", nextPaymentDate: "" },
+    customInsurance: [],
   })
   const currentStep = setupSteps[stepIndex]
 
@@ -100,13 +128,15 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
   return (
     <SetupCard
       title={currentStep.title}
+      subtitle={currentStep.subtitle}
       stepLabel={`Step ${stepIndex + 1} of ${setupSteps.length}`}
       onBack={goBack}
       onNext={goNext}
       onSkip={skipSection}
       nextDisabled={
         (stepIndex === 3 && !housing.livingSituation) ||
-        (stepIndex === 4 && !areUtilitiesComplete(utilities))
+        (stepIndex === 4 && !areUtilitiesComplete(utilities)) ||
+        (stepIndex === 5 && !areInsuranceComplete(insurance))
       }
       nextLabel={stepIndex === setupSteps.length - 1 ? "Finish" : "Next"}
     >
@@ -137,7 +167,7 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
             />
           </div>
         </div>
-      ) : currentStep.section === "financial" && stepIndex <= 4 ? (
+      ) : currentStep.section === "financial" && stepIndex <= 5 ? (
         <FinancialSetup
           financialStep={stepIndex}
           familyMemberCount={familyMemberCount}
@@ -152,6 +182,8 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
           onHousingChange={setHousing}
           utilities={utilities}
           onUtilitiesChange={setUtilities}
+          insurance={insurance}
+          onInsuranceChange={setInsurance}
         />
       ) : (
         <div className="setup-placeholder">

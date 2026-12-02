@@ -31,6 +31,17 @@
   font-size: 1.8rem;
 }
 
+.setup-card h2.has-subtitle {
+  margin-bottom: 8px;
+}
+
+.setup-subtitle {
+  margin: 0 0 28px;
+  color: #587184;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
 .setup-content {
   flex: 1;
   min-height: 150px;
@@ -250,7 +261,8 @@
   min-width: 0;
 }
 
-.utilities-setup {
+.utilities-setup,
+.insurance-setup {
   display: grid;
   gap: 16px;
 }
@@ -259,19 +271,23 @@
   line-height: 1.5;
 }
 
-.utility-list {
+.utility-list,
+.insurance-list {
   display: grid;
   gap: 10px;
 }
 
 .utility-card,
-.custom-utility-card {
+.custom-utility-card,
+.insurance-card,
+.custom-insurance-card {
   padding: 14px;
   border: 1px solid #9aabb7;
   border-radius: 10px;
 }
 
-.utility-card.is-enabled {
+.utility-card.is-enabled,
+.insurance-card.is-enabled {
   border-color: #0f3b59;
 }
 
@@ -291,7 +307,9 @@
 }
 
 .utility-fields,
-.custom-utility-fields {
+.custom-utility-fields,
+.insurance-fields,
+.custom-insurance-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
@@ -312,11 +330,14 @@
 }
 
 .utility-date-field,
-.custom-utility-name {
+.custom-utility-name,
+.insurance-date-field,
+.custom-insurance-name {
   grid-column: 1 / -1;
 }
 
-.custom-utilities {
+.custom-utilities,
+.custom-insurance {
   display: grid;
   gap: 12px;
 }

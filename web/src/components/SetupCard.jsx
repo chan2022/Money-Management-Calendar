@@ -2,6 +2,7 @@ import "./SetupCard.css"
 
 function SetupCard({
   title,
+  subtitle,
   stepLabel,
   children,
   onBack,
@@ -14,7 +15,10 @@ function SetupCard({
     <main className="setup-container">
       <section className="setup-card" aria-labelledby="setup-title">
         <p className="setup-step">{stepLabel}</p>
-        <h2 id="setup-title">{title}</h2>
+        <h2 className={subtitle ? "has-subtitle" : undefined} id="setup-title">
+          {title}
+        </h2>
+        {subtitle && <p className="setup-subtitle">{subtitle}</p>}
         <div className="setup-content">{children}</div>
         <div className="setup-actions">
           <button className="setup-button setup-button-secondary" type="button" onClick={onBack}>

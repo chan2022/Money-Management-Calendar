@@ -16,6 +16,13 @@ const UTILITY_TYPES = [
   { id: "trash", label: "Trash / Garbage" },
 ]
 
+const INSURANCE_TYPES = [
+  { id: "health", label: "Health" },
+  { id: "vehicle", label: "Car / Vehicle" },
+  { id: "homeRenters", label: "Home / Renters" },
+  { id: "life", label: "Life" },
+]
+
 const UTILITY_FREQUENCIES = [
   { value: "monthly", label: "Monthly" },
   { value: "every-two-months", label: "Every 2 months" },
@@ -45,6 +52,8 @@ function FinancialSetup({
   onHousingChange,
   utilities,
   onUtilitiesChange,
+  insurance,
+  onInsuranceChange,
 }) {
   function updateCount(value) {
     const nextCount = Number(value)
@@ -153,6 +162,52 @@ function FinancialSetup({
     }))
   }
 
+  function updateInsurance(policyId, field, value) {
+    onInsuranceChange((current) => ({
+      ...current,
+      [policyId]: {
+        ...current[policyId],
+        [field]: value,
+      },
+    }))
+  }
+
+  function updateCustomInsurance(policyId, field, value) {
+    onInsuranceChange((current) => ({
+      ...current,
+      customInsurance: current.customInsurance.map((policy) =>
+        policy.id === policyId ? { ...policy, [field]: value } : policy,
+      ),
+    }))
+  }
+
+  function addCustomInsurance() {
+    onInsuranceChange((current) => {
+      const nextId =
+        current.customInsurance.reduce(
+          (highestId, policy) => Math.max(highestId, policy.id),
+          0,
+        ) + 1
+
+      return {
+        ...current,
+        customInsurance: [
+          ...current.customInsurance,
+          { id: nextId, name: "", amount: "", frequency: "" },
+        ],
+      }
+    })
+  }
+
+  function deleteCustomInsurance(policyId) {
+    onInsuranceChange((current) => ({
+      ...current,
+      customInsurance: current.customInsurance.filter(
+        (policy) => policy.id !== policyId,
+      ),
+    }))
+  }
+
   function updateHomeownerCost(costId, field, value) {
     onHousingChange((current) => ({
       ...current,
@@ -207,6 +262,208 @@ function FinancialSetup({
             ))}
           </select>
         </div>
+      </div>
+    )
+  }
+
+  if (financialStep === 5) {
+    return (
+      <div className="insurance-setup">
+        <p className="setup-field-hint">
+          Select each type of insurance you pay for, then enter its amount,
+          frequency, and next payment date.
+        </p>
+
+        <div className="insurance-list">
+          {INSURANCE_TYPES.map((insuranceType) => {
+            const policy = insurance[insuranceType.id]
+
+            return (
+              <section
+                className={`insurance-card${policy.enabled ? " is-enabled" : ""}`}
+                key={insuranceType.id}
+              >
+                <label className="utility-toggle">
+                  <input
+                    type="checkbox"
+                    checked={policy.enabled}
+                    onChange={(event) =>
+                      updateInsurance(
+                        insuranceType.id,
+                        "enabled",
+                        event.target.checked,
+                      )
+                    }
+                  />
+                  <span>{insuranceType.label}</span>
+                </label>
+
+                {policy.enabled && (
+                  <div className="insurance-fields">
+                    <div className="utility-field-group">
+                      <label htmlFor={`insurance-${insuranceType.id}-amount`}>
+                        Amount ({incomeCurrency})
+                      </label>
+                      <input
+                        className="setup-field"
+                        id={`insurance-${insuranceType.id}-amount`}
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        inputMode="decimal"
+                        required
+                        value={policy.amount}
+                        onChange={(event) =>
+                          updateHousingAmount(event.target.value, (value) =>
+                            updateInsurance(
+                              insuranceType.id,
+                              "amount",
+                              value,
+                            ),
+                          )
+                        }
+                        placeholder="0.00"
+                      />
+                    </div>
+                    <div className="utility-field-group">
+                      <label htmlFor={`insurance-${insuranceType.id}-frequency`}>
+                        Frequency
+                      </label>
+                      <select
+                        className="setup-field select-with-inset-arrow"
+                        id={`insurance-${insuranceType.id}-frequency`}
+                        value={policy.frequency}
+                        onChange={(event) =>
+                          updateInsurance(
+                            insuranceType.id,
+                            "frequency",
+                            event.target.value,
+                          )
+                        }
+                      >
+                        {PAYMENT_FREQUENCIES.map((frequency) => (
+                          <option key={frequency.value} value={frequency.value}>
+                            {frequency.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="utility-field-group insurance-date-field">
+                      <label htmlFor={`insurance-${insuranceType.id}-date`}>
+                        Next payment date
+                      </label>
+                      <input
+                        className="setup-field"
+                        id={`insurance-${insuranceType.id}-date`}
+                        type="date"
+                        value={policy.nextPaymentDate}
+                        onChange={(event) =>
+                          updateInsurance(
+                            insuranceType.id,
+                            "nextPaymentDate",
+                            event.target.value,
+                          )
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
+              </section>
+            )
+          })}
+        </div>
+
+        <section className="custom-insurance">
+          <div className="custom-utilities-heading">
+            <h3>Other (custom)</h3>
+            <button
+              className="utility-add-button"
+              type="button"
+              onClick={addCustomInsurance}
+            >
+              + Add insurance
+            </button>
+          </div>
+          {insurance.customInsurance.map((policy) => (
+            <div className="custom-insurance-card" key={policy.id}>
+              <div className="custom-insurance-fields">
+                <div className="utility-field-group custom-insurance-name">
+                  <label htmlFor={`custom-insurance-${policy.id}-name`}>
+                    Name
+                  </label>
+                  <input
+                    className="setup-field"
+                    id={`custom-insurance-${policy.id}-name`}
+                    type="text"
+                    required
+                    value={policy.name}
+                    onChange={(event) =>
+                      updateCustomInsurance(
+                        policy.id,
+                        "name",
+                        event.target.value,
+                      )
+                    }
+                    placeholder="Insurance name"
+                  />
+                </div>
+                <div className="utility-field-group">
+                  <label htmlFor={`custom-insurance-${policy.id}-amount`}>
+                    Amount ({incomeCurrency})
+                  </label>
+                  <input
+                    className="setup-field"
+                    id={`custom-insurance-${policy.id}-amount`}
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    inputMode="decimal"
+                    required
+                    value={policy.amount}
+                    onChange={(event) =>
+                      updateHousingAmount(event.target.value, (value) =>
+                        updateCustomInsurance(policy.id, "amount", value),
+                      )
+                    }
+                    placeholder="0.00"
+                  />
+                </div>
+                <div className="utility-field-group">
+                  <label htmlFor={`custom-insurance-${policy.id}-frequency`}>
+                    Frequency
+                  </label>
+                  <select
+                    className="setup-field select-with-inset-arrow"
+                    id={`custom-insurance-${policy.id}-frequency`}
+                    value={policy.frequency}
+                    onChange={(event) =>
+                      updateCustomInsurance(
+                        policy.id,
+                        "frequency",
+                        event.target.value,
+                      )
+                    }
+                  >
+                    <option value="">Optional</option>
+                    {PAYMENT_FREQUENCIES.map((frequency) => (
+                      <option key={frequency.value} value={frequency.value}>
+                        {frequency.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <button
+                  className="utility-delete-button"
+                  type="button"
+                  aria-label={`Delete ${policy.name || "custom insurance"}`}
+                  onClick={() => deleteCustomInsurance(policy.id)}
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </section>
       </div>
     )
   }
