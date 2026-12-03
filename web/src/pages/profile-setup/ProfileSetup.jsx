@@ -1,6 +1,7 @@
 import { useState } from "react"
 import SetupCard from "../../components/SetupCard"
 import FinancialSetup from "./FinancialSetup"
+import { createInitialSubscriptions } from "./subscriptionSetupData"
 
 const financialSubtitles = [
   "Household size",
@@ -8,6 +9,7 @@ const financialSubtitles = [
   "Living Situation",
   "Utilities",
   "Insurance",
+  "Subscriptions & Fixed Lifestyle Expenses",
 ]
 
 const setupSteps = [
@@ -44,6 +46,19 @@ function areInsuranceComplete(insurance) {
   )
 
   return selectedInsuranceHaveAmounts && customInsuranceIsComplete
+}
+
+function areSubscriptionsComplete(subscriptions) {
+  return Object.values(subscriptions).every(({ items, customItems }) => {
+    const selectedItemsHaveAmounts = Object.values(items).every(
+      (item) => !item.enabled || item.amount.trim() !== "",
+    )
+    const customItemsAreComplete = customItems.every(
+      (item) => item.name.trim() !== "" && item.amount.trim() !== "",
+    )
+
+    return selectedItemsHaveAmounts && customItemsAreComplete
+  })
 }
 
 function ProfileSetup({ onComplete, onBackToSignup }) {
@@ -86,6 +101,7 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
     life: { enabled: false, amount: "", frequency: "monthly", nextPaymentDate: "" },
     customInsurance: [],
   })
+  const [subscriptions, setSubscriptions] = useState(createInitialSubscriptions)
   const currentStep = setupSteps[stepIndex]
 
   function goNext() {
@@ -136,7 +152,8 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
       nextDisabled={
         (stepIndex === 3 && !housing.livingSituation) ||
         (stepIndex === 4 && !areUtilitiesComplete(utilities)) ||
-        (stepIndex === 5 && !areInsuranceComplete(insurance))
+        (stepIndex === 5 && !areInsuranceComplete(insurance)) ||
+        (stepIndex === 6 && !areSubscriptionsComplete(subscriptions))
       }
       nextLabel={stepIndex === setupSteps.length - 1 ? "Finish" : "Next"}
     >
@@ -167,7 +184,7 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
             />
           </div>
         </div>
-      ) : currentStep.section === "financial" && stepIndex <= 5 ? (
+      ) : currentStep.section === "financial" && stepIndex <= 6 ? (
         <FinancialSetup
           financialStep={stepIndex}
           familyMemberCount={familyMemberCount}
@@ -184,6 +201,8 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
           onUtilitiesChange={setUtilities}
           insurance={insurance}
           onInsuranceChange={setInsurance}
+          subscriptions={subscriptions}
+          onSubscriptionsChange={setSubscriptions}
         />
       ) : (
         <div className="setup-placeholder">

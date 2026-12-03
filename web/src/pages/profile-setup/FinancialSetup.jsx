@@ -1,4 +1,9 @@
 import { CURRENCIES } from "../../constants/currencies"
+import {
+  OTHER_SUBSCRIPTION_CATEGORY_ID,
+  SUBSCRIPTION_CATEGORIES,
+  SUBSCRIPTION_FREQUENCIES,
+} from "./subscriptionSetupData"
 
 const PAYMENT_FREQUENCIES = [
   { value: "monthly", label: "Monthly" },
@@ -54,6 +59,8 @@ function FinancialSetup({
   onUtilitiesChange,
   insurance,
   onInsuranceChange,
+  subscriptions,
+  onSubscriptionsChange,
 }) {
   function updateCount(value) {
     const nextCount = Number(value)
@@ -208,6 +215,75 @@ function FinancialSetup({
     }))
   }
 
+  function updateSubscription(categoryId, itemId, field, value) {
+    onSubscriptionsChange((current) => ({
+      ...current,
+      [categoryId]: {
+        ...current[categoryId],
+        items: {
+          ...current[categoryId].items,
+          [itemId]: {
+            ...current[categoryId].items[itemId],
+            [field]: value,
+          },
+        },
+      },
+    }))
+  }
+
+  function updateCustomSubscription(categoryId, itemId, field, value) {
+    onSubscriptionsChange((current) => ({
+      ...current,
+      [categoryId]: {
+        ...current[categoryId],
+        customItems: current[categoryId].customItems.map((item) =>
+          item.id === itemId ? { ...item, [field]: value } : item,
+        ),
+      },
+    }))
+  }
+
+  function addCustomSubscription(categoryId) {
+    onSubscriptionsChange((current) => {
+      const customItems = current[categoryId].customItems
+      const nextId =
+        customItems.reduce(
+          (highestId, item) => Math.max(highestId, item.id),
+          0,
+        ) + 1
+
+      return {
+        ...current,
+        [categoryId]: {
+          ...current[categoryId],
+          customItems: [
+            ...customItems,
+            {
+              id: nextId,
+              name: "",
+              currency: incomeCurrency,
+              amount: "",
+              frequency: "monthly",
+              nextBillingDate: "",
+            },
+          ],
+        },
+      }
+    })
+  }
+
+  function deleteCustomSubscription(categoryId, itemId) {
+    onSubscriptionsChange((current) => ({
+      ...current,
+      [categoryId]: {
+        ...current[categoryId],
+        customItems: current[categoryId].customItems.filter(
+          (item) => item.id !== itemId,
+        ),
+      },
+    }))
+  }
+
   function updateHomeownerCost(costId, field, value) {
     onHousingChange((current) => ({
       ...current,
@@ -261,6 +337,199 @@ function FinancialSetup({
               </option>
             ))}
           </select>
+        </div>
+      </div>
+    )
+  }
+
+  function renderSubscriptionFields(item, idPrefix, onChange, includeName = false) {
+    return (
+      <div
+        className={`subscription-fields${includeName ? " custom-subscription-fields" : ""}`}
+      >
+        {includeName && (
+          <div className="utility-field-group custom-subscription-name">
+            <label htmlFor={`${idPrefix}-name`}>Name</label>
+            <input
+              className="setup-field"
+              id={`${idPrefix}-name`}
+              type="text"
+              required
+              value={item.name}
+              onChange={(event) => onChange("name", event.target.value)}
+              placeholder="Subscription name"
+            />
+          </div>
+        )}
+        <div className="utility-field-group">
+          <label htmlFor={`${idPrefix}-currency`}>Currency</label>
+          <select
+            className="setup-field select-with-inset-arrow"
+            id={`${idPrefix}-currency`}
+            value={item.currency || incomeCurrency}
+            onChange={(event) => onChange("currency", event.target.value)}
+          >
+            {CURRENCIES.map((currency) => (
+              <option key={currency.code} value={currency.code}>
+                {currency.code} ({currency.symbol})
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="utility-field-group">
+          <label htmlFor={`${idPrefix}-amount`}>Amount</label>
+          <input
+            className="setup-field"
+            id={`${idPrefix}-amount`}
+            type="number"
+            min="0"
+            step="0.01"
+            inputMode="decimal"
+            required
+            value={item.amount}
+            onChange={(event) =>
+              updateHousingAmount(event.target.value, (value) =>
+                onChange("amount", value),
+              )
+            }
+            placeholder="0.00"
+          />
+        </div>
+        <div className="utility-field-group">
+          <label htmlFor={`${idPrefix}-frequency`}>Billing frequency</label>
+          <select
+            className="setup-field select-with-inset-arrow"
+            id={`${idPrefix}-frequency`}
+            value={item.frequency}
+            onChange={(event) => onChange("frequency", event.target.value)}
+          >
+            {SUBSCRIPTION_FREQUENCIES.map((frequency) => (
+              <option key={frequency.value} value={frequency.value}>
+                {frequency.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="utility-field-group">
+          <label htmlFor={`${idPrefix}-date`}>Next billing date</label>
+          <input
+            className="setup-field"
+            id={`${idPrefix}-date`}
+            type="date"
+            value={item.nextBillingDate}
+            onChange={(event) => onChange("nextBillingDate", event.target.value)}
+          />
+        </div>
+      </div>
+    )
+  }
+
+  function renderCustomSubscriptionItems(categoryId) {
+    return subscriptions[categoryId].customItems.map((item) => {
+      const idPrefix = `custom-subscription-${categoryId}-${item.id}`
+
+      return (
+        <div className="custom-subscription-card" key={item.id}>
+          {renderSubscriptionFields(
+            item,
+            idPrefix,
+            (field, value) =>
+              updateCustomSubscription(categoryId, item.id, field, value),
+            true,
+          )}
+          <button
+            className="utility-delete-button"
+            type="button"
+            aria-label={`Delete ${item.name || "custom subscription"}`}
+            onClick={() => deleteCustomSubscription(categoryId, item.id)}
+          >
+            Delete
+          </button>
+        </div>
+      )
+    })
+  }
+
+  if (financialStep === 6) {
+    return (
+      <div className="subscription-setup">
+        <p className="setup-field-hint">
+          Select subscriptions you pay for and enter their billing details.
+        </p>
+        {SUBSCRIPTION_CATEGORIES.map((category) => {
+          const categorySubscriptions = subscriptions[category.id]
+
+          return (
+            <details className="subscription-category" key={category.id}>
+              <summary className="subscription-category-title">
+                {category.title}
+              </summary>
+              <div className="subscription-list">
+                {category.items.map((subscription) => {
+                  const item = categorySubscriptions.items[subscription.id]
+                  const idPrefix = `subscription-${category.id}-${subscription.id}`
+
+                  return (
+                    <section
+                      className={`subscription-item-card${item.enabled ? " is-enabled" : ""}`}
+                      key={subscription.id}
+                    >
+                      <label className="utility-toggle">
+                        <input
+                          type="checkbox"
+                          checked={item.enabled}
+                          onChange={(event) =>
+                            updateSubscription(
+                              category.id,
+                              subscription.id,
+                              "enabled",
+                              event.target.checked,
+                            )
+                          }
+                        />
+                        <span>{subscription.label}</span>
+                      </label>
+                      {item.enabled &&
+                        renderSubscriptionFields(
+                          item,
+                          idPrefix,
+                          (field, value) =>
+                            updateSubscription(
+                              category.id,
+                              subscription.id,
+                              field,
+                              value,
+                            ),
+                        )}
+                    </section>
+                  )
+                })}
+              </div>
+
+              <div className="custom-subscriptions">
+                <button
+                  className="utility-add-button subscription-add-button"
+                  type="button"
+                  onClick={() => addCustomSubscription(category.id)}
+                >
+                  + Add {category.title}
+                </button>
+                {renderCustomSubscriptionItems(category.id)}
+              </div>
+            </details>
+          )
+        })}
+        <div className="standalone-subscriptions">
+          <button
+            className="utility-add-button subscription-add-button"
+            type="button"
+            onClick={() =>
+              addCustomSubscription(OTHER_SUBSCRIPTION_CATEGORY_ID)
+            }
+          >
+            + Add custom subscription
+          </button>
+          {renderCustomSubscriptionItems(OTHER_SUBSCRIPTION_CATEGORY_ID)}
         </div>
       </div>
     )

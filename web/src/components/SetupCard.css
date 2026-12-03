@@ -262,7 +262,8 @@
 }
 
 .utilities-setup,
-.insurance-setup {
+.insurance-setup,
+.subscription-setup {
   display: grid;
   gap: 16px;
 }
@@ -272,7 +273,8 @@
 }
 
 .utility-list,
-.insurance-list {
+.insurance-list,
+.subscription-list {
   display: grid;
   gap: 10px;
 }
@@ -280,14 +282,17 @@
 .utility-card,
 .custom-utility-card,
 .insurance-card,
-.custom-insurance-card {
+.custom-insurance-card,
+.subscription-item-card,
+.custom-subscription-card {
   padding: 14px;
   border: 1px solid #9aabb7;
   border-radius: 10px;
 }
 
 .utility-card.is-enabled,
-.insurance-card.is-enabled {
+.insurance-card.is-enabled,
+.subscription-item-card.is-enabled {
   border-color: #0f3b59;
 }
 
@@ -309,7 +314,9 @@
 .utility-fields,
 .custom-utility-fields,
 .insurance-fields,
-.custom-insurance-fields {
+.custom-insurance-fields,
+.subscription-fields,
+.custom-subscription-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
@@ -332,12 +339,76 @@
 .utility-date-field,
 .custom-utility-name,
 .insurance-date-field,
-.custom-insurance-name {
+.custom-insurance-name,
+.custom-subscription-name {
   grid-column: 1 / -1;
 }
 
 .custom-utilities,
-.custom-insurance {
+.custom-insurance,
+.custom-subscriptions,
+.standalone-subscriptions {
+  display: grid;
+  gap: 12px;
+}
+
+.subscription-category .custom-subscriptions {
+  margin-top: 6px;
+}
+
+.subscription-add-button {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+.subscription-category {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #9aabb7;
+  border-radius: 10px;
+}
+
+.subscription-category-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #0f3b59;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.subscription-category-title::-webkit-details-marker {
+  display: none;
+}
+
+.subscription-category-title::before {
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid #0f3b59;
+  content: "";
+  transition: transform 0.15s ease;
+}
+
+.subscription-category[open] {
+  border-color: #0f3b59;
+}
+
+.subscription-category[open] > .subscription-category-title::before {
+  transform: rotate(90deg);
+}
+
+.subscription-category-title:focus-visible {
+  outline: 3px solid #8cc9e8;
+  outline-offset: 3px;
+}
+
+.custom-subscription-card {
   display: grid;
   gap: 12px;
 }
