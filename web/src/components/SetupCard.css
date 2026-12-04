@@ -263,7 +263,8 @@
 
 .utilities-setup,
 .insurance-setup,
-.subscription-setup {
+.subscription-setup,
+.debt-setup {
   display: grid;
   gap: 16px;
 }
@@ -274,7 +275,8 @@
 
 .utility-list,
 .insurance-list,
-.subscription-list {
+.subscription-list,
+.debt-list {
   display: grid;
   gap: 10px;
 }
@@ -284,7 +286,8 @@
 .insurance-card,
 .custom-insurance-card,
 .subscription-item-card,
-.custom-subscription-card {
+.custom-subscription-card,
+.debt-card {
   padding: 14px;
   border: 1px solid #9aabb7;
   border-radius: 10px;
@@ -292,7 +295,8 @@
 
 .utility-card.is-enabled,
 .insurance-card.is-enabled,
-.subscription-item-card.is-enabled {
+.subscription-item-card.is-enabled,
+.debt-card.is-enabled {
   border-color: #0f3b59;
 }
 
@@ -316,7 +320,8 @@
 .insurance-fields,
 .custom-insurance-fields,
 .subscription-fields,
-.custom-subscription-fields {
+.custom-subscription-fields,
+.debt-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
@@ -340,14 +345,16 @@
 .custom-utility-name,
 .insurance-date-field,
 .custom-insurance-name,
-.custom-subscription-name {
+.custom-subscription-name,
+.debt-date-field {
   grid-column: 1 / -1;
 }
 
 .custom-utilities,
 .custom-insurance,
 .custom-subscriptions,
-.standalone-subscriptions {
+.standalone-subscriptions,
+.custom-debts {
   display: grid;
   gap: 12px;
 }
@@ -411,6 +418,18 @@
 .custom-subscription-card {
   display: grid;
   gap: 12px;
+}
+
+.custom-debt-card {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #9aabb7;
+  border-radius: 10px;
+}
+
+.custom-debt-name {
+  grid-column: 1 / -1;
 }
 
 .custom-utilities-heading {

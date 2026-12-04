@@ -10,6 +10,7 @@ const financialSubtitles = [
   "Utilities",
   "Insurance",
   "Subscriptions & Fixed Lifestyle Expenses",
+  "Debt & Financial Obligations",
 ]
 
 const setupSteps = [
@@ -61,6 +62,25 @@ function areSubscriptionsComplete(subscriptions) {
   })
 }
 
+function areDebtsComplete(debts) {
+  const selectedDebtsAreComplete = Object.entries(debts)
+    .filter(([key]) => key !== "customDebts")
+    .every(
+      ([, debt]) =>
+        !debt.enabled ||
+        (debt.balance.trim() !== "" && debt.paymentAmount.trim() !== ""),
+    )
+
+  const customDebtsAreComplete = debts.customDebts.every(
+    (debt) =>
+      debt.name.trim() !== "" &&
+      debt.balance.trim() !== "" &&
+      debt.paymentAmount.trim() !== "",
+  )
+
+  return selectedDebtsAreComplete && customDebtsAreComplete
+}
+
 function ProfileSetup({ onComplete, onBackToSignup }) {
   const [stepIndex, setStepIndex] = useState(0)
   const [name, setName] = useState("")
@@ -102,6 +122,41 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
     customInsurance: [],
   })
   const [subscriptions, setSubscriptions] = useState(createInitialSubscriptions)
+  const [debts, setDebts] = useState({
+    creditCard: {
+      enabled: false,
+      balance: "",
+      paymentAmount: "",
+      interestRate: "",
+      frequency: "monthly",
+      nextPaymentDate: "",
+    },
+    studentLoan: {
+      enabled: false,
+      balance: "",
+      paymentAmount: "",
+      interestRate: "",
+      frequency: "monthly",
+      nextPaymentDate: "",
+    },
+    personalLoan: {
+      enabled: false,
+      balance: "",
+      paymentAmount: "",
+      interestRate: "",
+      frequency: "monthly",
+      nextPaymentDate: "",
+    },
+    carLoan: {
+      enabled: false,
+      balance: "",
+      paymentAmount: "",
+      interestRate: "",
+      frequency: "monthly",
+      nextPaymentDate: "",
+    },
+    customDebts: [],
+  })
   const currentStep = setupSteps[stepIndex]
 
   function goNext() {
@@ -153,7 +208,8 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
         (stepIndex === 3 && !housing.livingSituation) ||
         (stepIndex === 4 && !areUtilitiesComplete(utilities)) ||
         (stepIndex === 5 && !areInsuranceComplete(insurance)) ||
-        (stepIndex === 6 && !areSubscriptionsComplete(subscriptions))
+        (stepIndex === 6 && !areSubscriptionsComplete(subscriptions)) ||
+        (stepIndex === 7 && !areDebtsComplete(debts))
       }
       nextLabel={stepIndex === setupSteps.length - 1 ? "Finish" : "Next"}
     >
@@ -184,7 +240,7 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
             />
           </div>
         </div>
-      ) : currentStep.section === "financial" && stepIndex <= 6 ? (
+      ) : currentStep.section === "financial" && stepIndex <= 7 ? (
         <FinancialSetup
           financialStep={stepIndex}
           familyMemberCount={familyMemberCount}
@@ -203,6 +259,8 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
           onInsuranceChange={setInsurance}
           subscriptions={subscriptions}
           onSubscriptionsChange={setSubscriptions}
+          debts={debts}
+          onDebtsChange={setDebts}
         />
       ) : (
         <div className="setup-placeholder">

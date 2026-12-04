@@ -28,6 +28,21 @@ const INSURANCE_TYPES = [
   { id: "life", label: "Life" },
 ]
 
+const DEBT_TYPES = [
+  { id: "creditCard", label: "Credit card" },
+  { id: "studentLoan", label: "Student loan" },
+  { id: "personalLoan", label: "Personal loan" },
+  { id: "carLoan", label: "Car loan" },
+]
+
+const DEBT_PAYMENT_FREQUENCIES = [
+  { value: "monthly", label: "Monthly" },
+  { value: "weekly", label: "Weekly" },
+  { value: "biweekly", label: "Every 2 weeks" },
+  { value: "quarterly", label: "Quarterly" },
+  { value: "yearly", label: "Yearly" },
+]
+
 const UTILITY_FREQUENCIES = [
   { value: "monthly", label: "Monthly" },
   { value: "every-two-months", label: "Every 2 months" },
@@ -61,6 +76,8 @@ function FinancialSetup({
   onInsuranceChange,
   subscriptions,
   onSubscriptionsChange,
+  debts,
+  onDebtsChange,
 }) {
   function updateCount(value) {
     const nextCount = Number(value)
@@ -284,6 +301,58 @@ function FinancialSetup({
     }))
   }
 
+  function updateDebt(debtId, field, value) {
+    onDebtsChange((current) => ({
+      ...current,
+      [debtId]: {
+        ...current[debtId],
+        [field]: value,
+      },
+    }))
+  }
+
+  function updateCustomDebt(debtId, field, value) {
+    onDebtsChange((current) => ({
+      ...current,
+      customDebts: current.customDebts.map((debt) =>
+        debt.id === debtId ? { ...debt, [field]: value } : debt,
+      ),
+    }))
+  }
+
+  function addCustomDebt() {
+    onDebtsChange((current) => {
+      const nextId =
+        current.customDebts.reduce(
+          (highestId, debt) => Math.max(highestId, debt.id),
+          0,
+        ) + 1
+
+      return {
+        ...current,
+        customDebts: [
+          ...current.customDebts,
+          {
+            id: nextId,
+            name: "",
+            balance: "",
+            paymentAmount: "",
+            interestRate: "",
+            frequency: "monthly",
+            nextPaymentDate: "",
+          },
+        ],
+      }
+    })
+  }
+
+  function deleteCustomDebt(debtId) {
+    onDebtsChange((current) => ({
+      ...current,
+      customDebts: current.customDebts.filter((debt) => debt.id !== debtId),
+    }))
+  }
+
   function updateHomeownerCost(costId, field, value) {
     onHousingChange((current) => ({
       ...current,
@@ -424,6 +493,123 @@ function FinancialSetup({
     )
   }
 
+  function renderDebtFields(debt, idPrefix, onChange, includeName = false) {
+    return (
+      <div className={`debt-fields${includeName ? " custom-debt-fields" : ""}`}>
+        {includeName && (
+          <div className="utility-field-group custom-debt-name">
+            <label htmlFor={`${idPrefix}-name`}>Name</label>
+            <input
+              className="setup-field"
+              id={`${idPrefix}-name`}
+              type="text"
+              required
+              value={debt.name}
+              onChange={(event) => onChange("name", event.target.value)}
+              placeholder="Debt name"
+            />
+          </div>
+        )}
+        <div className="utility-field-group">
+          <label htmlFor={`${idPrefix}-balance`}>
+            Current balance ({incomeCurrency})
+          </label>
+          <input
+            className="setup-field"
+            id={`${idPrefix}-balance`}
+            type="number"
+            min="0"
+            step="0.01"
+            inputMode="decimal"
+            required
+            value={debt.balance}
+            onChange={(event) =>
+              updateHousingAmount(event.target.value, (value) =>
+                onChange("balance", value),
+              )
+            }
+            placeholder="0.00"
+          />
+        </div>
+        <div className="utility-field-group">
+          <label htmlFor={`${idPrefix}-payment`}>
+            Regular payment amount ({incomeCurrency})
+          </label>
+          <input
+            className="setup-field"
+            id={`${idPrefix}-payment`}
+            type="number"
+            min="0"
+            step="0.01"
+            inputMode="decimal"
+            required
+            value={debt.paymentAmount}
+            onChange={(event) =>
+              updateHousingAmount(event.target.value, (value) =>
+                onChange("paymentAmount", value),
+              )
+            }
+            placeholder="0.00"
+          />
+        </div>
+        <div className="utility-field-group">
+          <label htmlFor={`${idPrefix}-interest`}>
+            Interest rate (%) <span className="setup-field-hint">Optional</span>
+          </label>
+          <input
+            className="setup-field"
+            id={`${idPrefix}-interest`}
+            type="number"
+            min="0"
+            max="100"
+            step="0.01"
+            inputMode="decimal"
+            value={debt.interestRate}
+            onChange={(event) => {
+              const { value } = event.target
+              if (
+                value === "" ||
+                (Number.isFinite(Number(value)) &&
+                  Number(value) >= 0 &&
+                  Number(value) <= 100)
+              ) {
+                onChange("interestRate", value)
+              }
+            }}
+            placeholder="e.g. 5.5"
+          />
+        </div>
+        <div className="utility-field-group">
+          <label htmlFor={`${idPrefix}-frequency`}>Payment frequency</label>
+          <select
+            className="setup-field select-with-inset-arrow"
+            id={`${idPrefix}-frequency`}
+            value={debt.frequency}
+            onChange={(event) => onChange("frequency", event.target.value)}
+          >
+            {DEBT_PAYMENT_FREQUENCIES.map((frequency) => (
+              <option key={frequency.value} value={frequency.value}>
+                {frequency.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="utility-field-group debt-date-field">
+          <label htmlFor={`${idPrefix}-date`}>
+            Next payment date <span className="setup-field-hint">Optional</span>
+          </label>
+          <input
+            className="setup-field"
+            id={`${idPrefix}-date`}
+            type="date"
+            value={debt.nextPaymentDate}
+            onChange={(event) => onChange("nextPaymentDate", event.target.value)}
+          />
+        </div>
+      </div>
+    )
+  }
+
   function renderCustomSubscriptionItems(categoryId) {
     return subscriptions[categoryId].customItems.map((item) => {
       const idPrefix = `custom-subscription-${categoryId}-${item.id}`
@@ -448,6 +634,74 @@ function FinancialSetup({
         </div>
       )
     })
+  }
+
+  if (financialStep === 7) {
+    return (
+      <div className="debt-setup">
+        <p className="setup-field-hint">
+          Select any debts you currently owe and enter their payment details.
+        </p>
+        <div className="debt-list">
+          {DEBT_TYPES.map((debtType) => {
+            const debt = debts[debtType.id]
+
+            return (
+              <section
+                className={`debt-card${debt.enabled ? " is-enabled" : ""}`}
+                key={debtType.id}
+              >
+                <label className="utility-toggle">
+                  <input
+                    type="checkbox"
+                    checked={debt.enabled}
+                    onChange={(event) =>
+                      updateDebt(debtType.id, "enabled", event.target.checked)
+                    }
+                  />
+                  <span>{debtType.label}</span>
+                </label>
+                {debt.enabled && (
+                  renderDebtFields(debt, `debt-${debtType.id}`, (field, value) =>
+                    updateDebt(debtType.id, field, value),
+                  )
+                )}
+              </section>
+            )
+          })}
+        </div>
+        <section className="custom-debts">
+          <div className="custom-utilities-heading">
+            <h3>Other (custom)</h3>
+            <button
+              className="utility-add-button"
+              type="button"
+              onClick={addCustomDebt}
+            >
+              + Add other debt
+            </button>
+          </div>
+          {debts.customDebts.map((debt) => (
+            <div className="custom-debt-card" key={debt.id}>
+              {renderDebtFields(
+                debt,
+                `custom-debt-${debt.id}`,
+                (field, value) => updateCustomDebt(debt.id, field, value),
+                true,
+              )}
+              <button
+                className="utility-delete-button"
+                type="button"
+                aria-label={`Delete ${debt.name || "custom debt"}`}
+                onClick={() => deleteCustomDebt(debt.id)}
+              >
+                Delete
+              </button>
+            </div>
+          ))}
+        </section>
+      </div>
+    )
   }
 
   if (financialStep === 6) {
