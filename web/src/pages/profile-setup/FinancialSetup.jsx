@@ -4,6 +4,7 @@ import {
   SUBSCRIPTION_CATEGORIES,
   SUBSCRIPTION_FREQUENCIES,
 } from "./subscriptionSetupData"
+import CarSetup from "./CarSetup"
 
 const PAYMENT_FREQUENCIES = [
   { value: "monthly", label: "Monthly" },
@@ -78,6 +79,8 @@ function FinancialSetup({
   onSubscriptionsChange,
   debts,
   onDebtsChange,
+  vehicle,
+  onVehicleChange,
 }) {
   function updateCount(value) {
     const nextCount = Number(value)
@@ -634,6 +637,16 @@ function FinancialSetup({
         </div>
       )
     })
+  }
+
+  if (financialStep === 8) {
+    return (
+      <CarSetup
+        vehicle={vehicle}
+        onVehicleChange={onVehicleChange}
+        incomeCurrency={incomeCurrency}
+      />
+    )
   }
 
   if (financialStep === 7) {

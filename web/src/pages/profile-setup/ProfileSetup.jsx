@@ -11,6 +11,7 @@ const financialSubtitles = [
   "Insurance",
   "Subscriptions & Fixed Lifestyle Expenses",
   "Debt & Financial Obligations",
+  "Your vehicle expenses",
 ]
 
 const setupSteps = [
@@ -79,6 +80,18 @@ function areDebtsComplete(debts) {
   )
 
   return selectedDebtsAreComplete && customDebtsAreComplete
+}
+
+function areVehicleExpensesComplete(vehicle) {
+  if (!vehicle.carStatus) return false
+  if (vehicle.carStatus === "no") return true
+
+  const fuelCostIsComplete = vehicle.fuelCost.amount.trim() !== ""
+  const selectedOtherCostsAreComplete = Object.values(
+    vehicle.otherCosts,
+  ).every((cost) => !cost.enabled || cost.amount.trim() !== "")
+
+  return fuelCostIsComplete && selectedOtherCostsAreComplete
 }
 
 function ProfileSetup({ onComplete, onBackToSignup }) {
@@ -157,6 +170,25 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
     },
     customDebts: [],
   })
+  const [vehicle, setVehicle] = useState(() => ({
+    carStatus: "",
+    year: "",
+    fuelCost: { amount: "", currency: incomeCurrency },
+    calculator: {
+      fuelType: "petrol",
+      usage: "commute",
+      distance: "",
+      distanceUnit: "km",
+      daysPerWeek: "5",
+      efficiency: "",
+      unitPrice: "",
+    },
+    otherCosts: {
+      parking: { enabled: false, amount: "", currency: incomeCurrency },
+      tolls: { enabled: false, amount: "", currency: incomeCurrency },
+      maintenance: { enabled: false, amount: "", currency: incomeCurrency },
+    },
+  }))
   const currentStep = setupSteps[stepIndex]
 
   function goNext() {
@@ -209,7 +241,8 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
         (stepIndex === 4 && !areUtilitiesComplete(utilities)) ||
         (stepIndex === 5 && !areInsuranceComplete(insurance)) ||
         (stepIndex === 6 && !areSubscriptionsComplete(subscriptions)) ||
-        (stepIndex === 7 && !areDebtsComplete(debts))
+        (stepIndex === 7 && !areDebtsComplete(debts)) ||
+        (stepIndex === 8 && !areVehicleExpensesComplete(vehicle))
       }
       nextLabel={stepIndex === setupSteps.length - 1 ? "Finish" : "Next"}
     >
@@ -240,7 +273,7 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
             />
           </div>
         </div>
-      ) : currentStep.section === "financial" && stepIndex <= 7 ? (
+      ) : currentStep.section === "financial" && stepIndex <= 8 ? (
         <FinancialSetup
           financialStep={stepIndex}
           familyMemberCount={familyMemberCount}
@@ -261,6 +294,8 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
           onSubscriptionsChange={setSubscriptions}
           debts={debts}
           onDebtsChange={setDebts}
+          vehicle={vehicle}
+          onVehicleChange={setVehicle}
         />
       ) : (
         <div className="setup-placeholder">
