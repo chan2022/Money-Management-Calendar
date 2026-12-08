@@ -662,6 +662,155 @@
   outline-offset: 2px;
 }
 
+.lifestyle-setup {
+  display: grid;
+  gap: 14px;
+}
+
+.lifestyle-note {
+  margin: 0;
+  color: #587184;
+  font-size: 0.9rem;
+}
+
+.lifestyle-group {
+  display: grid;
+  gap: 14px;
+  padding-top: 10px;
+}
+
+.lifestyle-dropdown .subscription-category-title {
+  align-items: flex-start;
+}
+
+.lifestyle-dropdown-heading {
+  display: grid;
+  gap: 3px;
+}
+
+.lifestyle-dropdown-subtitle {
+  color: #587184;
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.lifestyle-field,
+.lifestyle-choice-field,
+.lifestyle-frequency {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.lifestyle-field > label,
+.lifestyle-choice-field legend,
+.lifestyle-frequency legend {
+  font-weight: 600;
+}
+
+.lifestyle-optional {
+  margin-left: 6px;
+  color: #587184;
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+.lifestyle-amount-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.lifestyle-money-input {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 10px;
+  border: 1px solid #9aabb7;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.lifestyle-money-input:focus-within {
+  outline: 3px solid #8cc9e8;
+  outline-offset: 2px;
+}
+
+.lifestyle-currency,
+.lifestyle-amount-frequency {
+  flex: 0 0 auto;
+  color: #7b8b95;
+  font-size: 0.9rem;
+}
+
+.lifestyle-amount-input.setup-field {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 6px;
+  border: 0;
+  outline: 0;
+}
+
+.lifestyle-choice-field,
+.lifestyle-frequency {
+  padding: 0;
+  border: 0;
+}
+
+.lifestyle-frequency {
+  display: block;
+}
+
+.lifestyle-frequency legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.lifestyle-choice-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lifestyle-choice {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #9aabb7;
+  border-radius: 999px;
+  color: #0f3b59;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lifestyle-frequency .lifestyle-choice-group {
+  flex-wrap: nowrap;
+}
+
+.lifestyle-frequency .lifestyle-choice {
+  padding-right: 10px;
+  padding-left: 10px;
+}
+
+.lifestyle-choice.is-selected {
+  border-color: #0f3b59;
+  color: #fff;
+  background: #0f3b59;
+}
+
+.lifestyle-choice:focus-visible {
+  outline: 3px solid #8cc9e8;
+  outline-offset: 2px;
+}
+
 @media (max-width: 520px) {
   .setup-card {
     padding: 28px 20px;
@@ -674,6 +823,14 @@
   .setup-button-link {
     order: 1;
     width: 100%;
+  }
+
+  .lifestyle-amount-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lifestyle-frequency {
+    justify-self: end;
   }
 
   .vehicle-cost-row {

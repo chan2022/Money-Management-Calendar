@@ -1,6 +1,7 @@
 import { useState } from "react"
 import SetupCard from "../../components/SetupCard"
 import FinancialSetup from "./FinancialSetup"
+import SpendingHabit from "./SpendingHabit"
 import { createInitialSubscriptions } from "./subscriptionSetupData"
 
 const financialSubtitles = [
@@ -22,7 +23,11 @@ const setupSteps = [
     subtitle: financialSubtitles[index],
     detail: `Step ${index + 1} of 8`,
   })),
-  { section: "lifestyle", title: "Lifestyle & spending habits" },
+  {
+    section: "lifestyle",
+    title: "Lifestyle & spending habits",
+    subtitle: "Help us understand your everyday spending",
+  },
   { section: "goals", title: "Savings & investment goals" },
 ]
 
@@ -189,6 +194,30 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
       maintenance: { enabled: false, amount: "", currency: incomeCurrency },
     },
   }))
+  const [spending, setSpending] = useState({
+    groceriesAmount: "",
+    groceriesCustomized: false,
+    groceriesFrequency: "monthly",
+    eatingOutAmount: "",
+    eatingOutFrequency: "weekly",
+    coffeeAmount: "",
+    coffeeFrequency: "weekly",
+    transportAmount: "",
+    transportFrequency: "monthly",
+    shoppingFrequency: "",
+    shoppingAmount: "",
+    shoppingAmountFrequency: "monthly",
+    personalCareAmount: "",
+    personalCareFrequency: "monthly",
+    travelSaving: "",
+    travelGoalAmount: "",
+    travelGoalFrequency: "monthly",
+    plannedTrip: "",
+    entertainmentAmount: "",
+    entertainmentFrequency: "monthly",
+    personalGrowthAmount: "",
+    personalGrowthFrequency: "monthly",
+  })
   const currentStep = setupSteps[stepIndex]
 
   function goNext() {
@@ -296,6 +325,13 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
           onDebtsChange={setDebts}
           vehicle={vehicle}
           onVehicleChange={setVehicle}
+        />
+      ) : currentStep.section === "lifestyle" ? (
+        <SpendingHabit
+          householdSize={familyMemberCount}
+          incomeCurrency={incomeCurrency}
+          spending={spending}
+          onSpendingChange={setSpending}
         />
       ) : (
         <div className="setup-placeholder">
