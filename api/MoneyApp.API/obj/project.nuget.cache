@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "JgVdv6BX1f4=",
+  "success": true,
+  "projectFilePath": "/Users/ericahan/Projects/Money-Management-Calendar/api/MoneyApp.API/MoneyApp.API.csproj",
+  "expectedPackageFiles": [
+    "/Users/ericahan/.nuget/packages/microsoft.aspnetcore.openapi/11.0.1/microsoft.aspnetcore.openapi.11.0.1.nupkg.sha512",
+    "/Users/ericahan/.nuget/packages/microsoft.openapi/3.11.0/microsoft.openapi.3.11.0.nupkg.sha512"
+  ],
+  "logs": []
+}

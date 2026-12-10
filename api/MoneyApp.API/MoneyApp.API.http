@@ -1,0 +1,11 @@
+@MoneyApp.API_HostAddress = http://localhost:5173
+
+GET {{MoneyApp.API_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{MoneyApp.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
