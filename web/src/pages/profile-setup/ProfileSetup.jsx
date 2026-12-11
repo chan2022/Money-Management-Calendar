@@ -229,7 +229,17 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
     setStepIndex((current) => current + 1)
   }
 
-  function skipSection() {
+  function skipCurrentStepOrSection() {
+    if (stepIndex === setupSteps.length - 1) {
+      goNext()
+      return
+    }
+
+    if (currentStep.section === "financial") {
+      setStepIndex((current) => current + 1)
+      return
+    }
+
     const section = currentStep.section
     let nextIndex = stepIndex + 1
 
@@ -238,11 +248,6 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
       setupSteps[nextIndex].section === section
     ) {
       nextIndex += 1
-    }
-
-    if (nextIndex === setupSteps.length) {
-      onComplete()
-      return
     }
 
     setStepIndex(nextIndex)
@@ -264,7 +269,7 @@ function ProfileSetup({ onComplete, onBackToSignup }) {
       stepLabel={`Step ${stepIndex + 1} of ${setupSteps.length}`}
       onBack={goBack}
       onNext={goNext}
-      onSkip={skipSection}
+      onSkip={skipCurrentStepOrSection}
       nextDisabled={
         (stepIndex === 3 && !housing.livingSituation) ||
         (stepIndex === 4 && !areUtilitiesComplete(utilities)) ||
